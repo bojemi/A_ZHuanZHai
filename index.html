@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>转债轮动V3 - 可转债动态轮动与调仓工具</title>
+  <meta name="description" content="可转债轮动V3动态筛选、25列全指标排序与调仓计算工具，支持价格区间过滤、1000万流动性观察、5分缓冲定时轮动与条件单辅助决策。">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <!-- Top Navigation Header -->
+  <header class="top-header">
+    <div class="header-left">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 17l6-6 4 4 8-8"></path>
+          <path d="M17 7h4v4"></path>
+        </svg>
+      </div>
+      <span class="brand-name">转债轮动V3</span>
+      <nav class="top-nav" aria-label="主导航">
+        <button class="nav-pill active" id="navRotationBtn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 8h10M7 12h10M7 16h6"></path></svg>
+          转债
+        </button>
+        <button class="nav-pill" id="navWeightsBtn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"></path></svg>
+          因子权重
+        </button>
+        <button class="nav-pill" id="navImportBtn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          导入数据
+        </button>
+        <button class="nav-pill" id="navRulesBtn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          调仓与规则
+        </button>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="searchInput" placeholder="搜索转债名称、代码、正股或行业…" autocomplete="off">
+      </div>
+      <button class="icon-btn" id="themeToggle" type="button" title="切换深浅色主题" aria-label="切换主题">
+        <svg id="sunIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        <svg id="moonIcon" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sub Tab Bar -->
+  <div class="sub-tab-bar">
+    <div class="sub-tab active">
+      <span class="tab-dot"></span>
+      <span>转债轮动V3</span>
+      <button id="tabRefreshBtn" class="tab-action-btn" type="button" title="刷新数据" aria-label="刷新数据">↻</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="main-container">
+    <!-- Filter Bar Card -->
+    <section class="card filter-card" aria-label="价格区间筛选">
+      <div class="filter-row">
+        <div class="filter-group">
+          <span class="filter-label">最大价格：</span>
+          <div class="pill-group" id="maxPriceGroup" role="radiogroup" aria-label="最大价格">
+            <button type="button" class="pill-radio active" data-value="150">150</button>
+            <button type="button" class="pill-radio" data-value="130">130</button>
+            <button type="button" class="pill-radio" data-value="135">135</button>
+            <button type="button" class="pill-radio" data-value="140">140</button>
+            <button type="button" class="pill-radio" data-value="160">160</button>
+            <button type="button" class="pill-radio" data-value="170">170</button>
+            <button type="button" class="pill-radio" data-value="200">200</button>
+            <button type="button" class="pill-radio" data-value="none">无阈值</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">最小价格：</span>
+          <div class="pill-group" id="minPriceGroup" role="radiogroup" aria-label="最小价格">
+            <button type="button" class="pill-radio active" data-value="100">100</button>
+            <button type="button" class="pill-radio" data-value="95">95</button>
+            <button type="button" class="pill-radio" data-value="90">90</button>
+            <button type="button" class="pill-radio" data-value="85">85</button>
+            <button type="button" class="pill-radio" data-value="80">80</button>
+          </div>
+        </div>
+
+        <div class="filter-group score-mode-group">
+          <span class="filter-label">评分模式：</span>
+          <div class="pill-group" id="scoreModeGroup" role="radiogroup" aria-label="评分模式">
+            <button type="button" class="pill-radio active" data-value="imported">默认/导入评分</button>
+            <button type="button" class="pill-radio" data-value="auto">动态多因子</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Action & Status Bar -->
+    <section class="action-bar">
+      <div class="action-left">
+        <button type="button" class="btn btn-primary btn-pill" id="scrollToRulesBtn">查看说明</button>
+        <button type="button" class="btn btn-outline btn-pill" id="refreshBtn">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          刷新
+        </button>
+        <div class="timestamp-pill" id="updateTimeBadge">数据更新时间：加载中...</div>
+      </div>
+      <div class="action-right">
+        <button type="button" class="btn btn-outline btn-pill" id="openWeightsBtn">因子权重</button>
+        <button type="button" class="btn btn-outline btn-pill" id="openImportBtn">导入 CSV/JSON</button>
+      </div>
+    </section>
+
+    <!-- Status Toast / Alert -->
+    <div id="statusAlert" class="status-alert hidden" role="status"></div>
+
+    <!-- Main 25-Column Ranking Table Card -->
+    <section class="card table-card">
+      <div class="table-scroll">
+        <table id="rankingTable">
+          <thead>
+            <tr>
+              <th class="col-index">序号</th>
+              <th class="sticky-col col-name">转债名称</th>
+              <th class="sortable active-sort" data-sort="computedScore">评分 <span class="sort-arrows">↕</span></th>
+              <th>代码</th>
+              <th class="sortable" data-sort="price">现价 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="changePct">涨跌幅 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="stockChangePct">正股涨跌 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="premiumRate">溢价率 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="redeemStatus">强赎状态 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="redeemRemainDays">强赎剩余天数 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="redeemTriggerRatio">强赎触发比 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="convertValue">转股价值 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="remainYears">剩余年限 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="remainSize">剩余规模(亿) <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="remainMarketCap">剩余市值 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="downwardStatus">下修状态 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="pureBondPremium">纯债溢价率 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="doubleLow">双低 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="turnoverYi">成交额(亿) <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="turnoverRate">换手率 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="industry">行业 <span class="sort-arrows">↕</span></th>
+              <th>正股名称</th>
+              <th class="sortable" data-sort="stockMarketCap">正股总市值(亿) <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="stockVolatility">正股波动率 <span class="sort-arrows">↕</span></th>
+              <th class="sortable" data-sort="fundHolding">基金持仓 <span class="sort-arrows">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="rankingTbody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span id="tableCountText">显示前 30 条</span>
+        <button type="button" class="btn-link" id="toggleShowAllBtn">展开全部</button>
+      </div>
+    </section>
+
+    <!-- Excluded Top-10 Liquidity Watch Card -->
+    <section class="card watch-card hidden" id="liquidityWatchCard">
+      <div class="watch-header">
+        <span class="watch-dot"></span>
+        <h2>评分进前十 · 暂不纳入买入</h2>
+      </div>
+      <p class="watch-desc">下列转债评分已进入候选前十，仅因前一交易日成交额不足1000万元（或数据缺失）暂不纳入买入。已持有的可继续持有，不因成交额下降自动卖出。</p>
+      <div class="table-scroll watch-scroll">
+        <table id="liquidityWatchTable">
+          <thead>
+            <tr>
+              <th>转债名称</th>
+              <th>候选顺位</th>
+              <th>评分</th>
+              <th>现价</th>
+              <th>前日成交额(万)</th>
+            </tr>
+          </thead>
+          <tbody id="liquidityWatchTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Bottom Strategy & V3 Rebalance Article Card -->
+    <section class="card article-card" id="rulesSection">
+      <div class="article-hero">
+        <div class="hero-top">
+          <div class="hero-icon">$</div>
+          <h1>转债轮动V3</h1>
+        </div>
+        <div class="hero-tags">
+          <span class="soft-tag">转债轮动</span>
+          <span class="soft-tag">动态筛选</span>
+          <span class="soft-tag">调仓工具</span>
+        </div>
+      </div>
+
+      <!-- Section 1: V3 Rebalance Tool -->
+      <div class="article-section">
+        <h2 class="section-heading">一、V3调仓工具</h2>
+        <div class="callout-box">
+          填写实际持有的转债名称或代码，最多10只，逗号隔开；条件单成交后先更新持仓，再计算补位。
+        </div>
+
+        <div class="holding-input-row">
+          <label for="holdingInput" class="holding-label">持仓名称：</label>
+          <input type="text" id="holdingInput" class="holding-input" placeholder="输入名称或代码，回车/逗号确认（支持批量粘贴逗号分隔）" list="bondSuggestions" autocomplete="off">
+          <datalist id="bondSuggestions"></datalist>
+          <button type="button" class="btn btn-primary btn-nowrap" id="calcRebalanceBtn">计算调仓</button>
+        </div>
+
+        <div id="holdingTags" class="holding-tags"></div>
+
+        <div class="holding-actions">
+          <button type="button" class="btn btn-soft" id="saveHoldingsBtn">保存当前持仓</button>
+          <button type="button" class="btn btn-soft" id="applyRebalanceBtn">用调仓结果更新持仓</button>
+          <button type="button" class="btn btn-soft" id="clearHoldingsBtn">清空保存</button>
+        </div>
+
+        <div id="rebalanceOutput" class="rebalance-output hidden">
+          <div class="output-notice-row">
+            <div class="callout-box callout-inline">仅为收盘参考名单，调仓时需刷新重算</div>
+            <button type="button" class="btn btn-outline btn-nowrap" id="copyResultBtn">复制名单</button>
+          </div>
+          <div class="result-grid">
+            <div class="result-row">
+              <span class="result-label label-buy">轮入</span>
+              <div class="result-chips" id="buyResultList"></div>
+            </div>
+            <div class="result-row">
+              <span class="result-label label-sell">轮出</span>
+              <div class="result-chips" id="sellResultList"></div>
+            </div>
+            <div class="result-row">
+              <span class="result-label label-hold">持有</span>
+              <div class="result-chips" id="holdResultList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: V3 Rules -->
+      <div class="article-section">
+        <h2 class="section-heading">二、转债轮动V3</h2>
+
+        <h3 class="rule-subheading">轮入方法</h3>
+        <ul class="rule-list">
+          <li>按评分从高到低选前10只合格转债，初始每只约10%仓位。</li>
+          <li>价格达到149元（价格上限减1元）的转债跳过买入，顺延买入下一名；已持有的不受此限制，仍按下方条件单卖出。</li>
+          <li>当日涨幅已达到5%的转债跳过，顺延买入下一名。</li>
+          <li>新买入和加仓要求前一交易日成交额至少1000万元；金额缺失或不足时跳过，顺延选择。</li>
+        </ul>
+
+        <h3 class="rule-subheading">轮出方法（定时轮动）</h3>
+        <ul class="rule-list">
+          <li>每天14:30刷新榜单，还在前10且没有触发卖出条件的，继续持有。</li>
+          <li>掉出前10后，用上面的调仓工具判断。新债评分比旧债高超过5分才换，5分以内继续持有。</li>
+          <li>卖出后，将腾出的资金买入排名靠前、符合条件的转债。</li>
+        </ul>
+
+        <h3 class="rule-subheading">轮出方法（条件单辅助）</h3>
+        <ul class="rule-list">
+          <li>价格达到150元（所选最大价格），全部卖出；价格跌破100元（所选最小价格），全部卖出。</li>
+          <li>当日涨幅达到5%，全部卖出。这些卖出条件不受5分缓冲限制。</li>
+          <li>14:30之前卖出的，当天14:30补位；14:30之后卖出的，下一交易日14:30补位。</li>
+        </ul>
+
+        <h3 class="rule-subheading">注意事项</h3>
+        <ul class="rule-list">
+          <li>避开上市未超过3个交易日、原合同剩余期限不足1年、正股为ST的转债。</li>
+          <li>强赎触发剩余计数不超过3，或已满足、已公告强赎的转债不参与。这里的计数表示距离满足强赎条件的计数。</li>
+          <li>不用每天调成完全等权。每天14:30检查，单只超过11%时降回10%；新债买到约10%，余款先补仓位最低的旧债。</li>
+          <li>已有持仓不因成交额下降自动卖出；前一交易日成交额不足1000万元时，不再加仓。</li>
+          <li>本仓库通过 GitHub Actions 在每个交易日 14:22（调仓前）与 15:30（收盘后）自动拉取免费公开可转债行情并更新页面，亦可随时点击「导入 CSV/JSON」在浏览器本地载入最新数据。</li>
+        </ul>
+
+        <div class="callout-box callout-disclaimer">
+          非交易时段显示收盘参考。操作前请刷新并核对数据更新时间，以实际持仓和成交记录为准；历史回测收益不代表未来收益。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Factor Weights Modal -->
+  <div id="weightsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="weightsModalTitle">
+    <div class="modal-backdrop" data-close="weightsModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="weightsModalTitle">多因子动态评分权重配置</h3>
+        <button type="button" class="modal-close" data-close="weightsModal" aria-label="关闭">×</button>
+      </div>
+      <p class="modal-tip">提示：切换价格区间或调整权重后，将在当前合格价格池内按百分位排名动态重算评分（范围 160–275）。</p>
+      <div id="weightsForm" class="weights-form"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="resetWeightsBtn">恢复默认权重</button>
+        <button type="button" class="btn btn-primary" id="applyWeightsBtn">应用并重算</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local Import Modal -->
+  <div id="importModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="modal-backdrop" data-close="importModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="importModalTitle">本地导入行情数据 (CSV / JSON)</h3>
+        <button type="button" class="modal-close" data-close="importModal" aria-label="关闭">×</button>
+      </div>
+      <p class="modal-tip">数据仅在浏览器本地内存中解析计算，不会上传到任何服务器。支持含中文表头（转债名称、代码、现价、涨跌幅、溢价率、剩余规模、剩余年限、前日成交额、评分等）的 CSV 或标准 JSON。</p>
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept=".csv,.json">
+        <p class="drop-title">点击选择或拖拽 CSV / JSON 文件到此处</p>
+        <p class="drop-sub">支持 UTF-8 / GBK 编码</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="restoreDefaultBtn">恢复在线最新数据</button>
+        <button type="button" class="btn btn-primary" data-close="importModal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Back-to-Top Button -->
+  <button type="button" id="backToTopBtn" class="back-to-top hidden" title="返回顶部" aria-label="返回顶部">▲</button>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
