@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23 22:02:06",
+  "updatedAt": "2026-12-23 23:03:37",
   "source": "akshare_auto",
   "bonds": [
     {
@@ -34,7 +34,7 @@
       "redeemRemainDays": null,
       "redeemTriggerRatio": 130,
       "industry": "综合行业",
-      "prevTurnoverWan": 5888.49,
+      "prevTurnoverWan": 6703.15,
       "score": 200.0
     },
     {
