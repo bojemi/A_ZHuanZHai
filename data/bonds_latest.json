@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24 22:05:36",
+  "updatedAt": "2026-12-24 23:00:22",
   "source": "akshare_auto",
   "bonds": [
     {
@@ -16,8 +16,8 @@
       "convertVal": 162.74,
       "convertPremiumRate": -0.52,
       "premiumRate": -0.52,
-      "remainSize": 2.515,
-      "currIssAmt": 2.515,
+      "remainSize": 2.482,
+      "currIssAmt": 2.482,
       "remainMarketCap": 10.0,
       "downwardStatus": "可下修",
       "pureBondPremium": 10.0,
